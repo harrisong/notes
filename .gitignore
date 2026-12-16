@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.diagram-cache/
+.DS_Store
+*.log
