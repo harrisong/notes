@@ -54,7 +54,7 @@ for (const page of pages) {
   }
 }
 
-for (const required of ['index.html', 'feed.xml', 'sitemap.xml', 'styles.css', '.nojekyll', '404.html']) {
+for (const required of ['index.html', 'feed.xml', 'sitemap.xml', 'llms.txt', 'styles.css', '.nojekyll', '404.html']) {
   if (!files.some((f) => path.relative(dist, f) === required)) problems.push(`missing output: ${required}`)
 }
 

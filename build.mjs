@@ -28,6 +28,7 @@ const DIAGRAM_CACHE = path.join(root, '.diagram-cache')
 const site = JSON.parse(await readFile(path.join(root, 'site.json'), 'utf8'))
 const BASE = (process.env.BASE_PATH ?? site.basePath ?? '/').replace(/\/*$/, '/')
 const ORIGIN = (process.env.SITE_ORIGIN ?? site.origin).replace(/\/+$/, '')
+const author = { '@type': 'Person', '@id': `${site.portfolio}#person`, name: site.author, url: site.portfolio }
 
 /* ---------------------------------------------------------------- markdown */
 
@@ -213,7 +214,7 @@ function layout({ title, description, body, canonical, pageClass = '', jsonLd, o
 <link rel="alternate" type="application/rss+xml" title="${escapeHtml(site.title)}" href="${url('feed.xml')}">
 <link rel="preload" href="${url('assets/manrope-latin.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${url('styles.css')}">
-${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
+${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
 <body class="${pageClass}">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -240,6 +241,7 @@ ${body}
     <a href="${escapeHtml(site.portfolio)}">harrisonng.dev</a>
     <a href="${escapeHtml(site.github)}">GitHub</a>
     <a href="${url('feed.xml')}">RSS</a>
+    <a href="${url('sitemap.xml')}">Sitemap</a>
   </nav>
 </footer>
 </body>
@@ -282,7 +284,7 @@ function indexPage(posts) {
 </section>`
 
   return layout({
-    title: `${site.title} — Notes`,
+    title: `Engineering Notes — ${site.author}`,
     description: site.description,
     canonical: absolute(),
     body,
@@ -290,9 +292,11 @@ function indexPage(posts) {
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'Blog',
-      name: site.title,
+      '@id': `${absolute()}#blog`,
+      name: `Engineering Notes — ${site.author}`,
+      description: site.description,
       url: absolute(),
-      author: { '@type': 'Person', name: site.author, url: site.portfolio },
+      author,
     },
   })
 }
@@ -306,22 +310,22 @@ function postPage(post, posts) {
 </nav>`
     : ''
 
-  const body = `<article class="post shell" itemscope itemtype="https://schema.org/BlogPosting">
+  const body = `<article class="post shell">
   <header class="post-header">
     <p class="eyebrow"><a href="${url()}">Notes</a> <span aria-hidden="true">/</span> ${escapeHtml(post.tags[0] ?? 'Notes')}</p>
-    <h1 itemprop="headline">${escapeHtml(post.title)}</h1>
+    <h1>${escapeHtml(post.title)}</h1>
     <p class="post-lede">${escapeHtml(post.description)}</p>
     <p class="post-meta">
-      <time datetime="${post.date}" itemprop="datePublished">${formatDate(post.date)}</time>
+      <time datetime="${post.date}">${formatDate(post.date)}</time>
       <span aria-hidden="true">·</span> ${post.readingTime} min read
-      <span aria-hidden="true">·</span> <span itemprop="author">${escapeHtml(site.author)}</span>
+      <span aria-hidden="true">·</span> <a href="${escapeHtml(site.portfolio)}" rel="author">${escapeHtml(site.author)}</a>
     </p>
     <ul class="tag-row">${post.tags.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
   </header>
 
   <div class="post-layout">
     ${toc}
-    <div class="prose" itemprop="articleBody">
+    <div class="prose">
 ${post.html}
     </div>
   </div>
@@ -346,7 +350,8 @@ ${others.length ? `<section class="shell more-reading" aria-labelledby="more-tit
       description: post.description,
       datePublished: post.date,
       dateModified: post.updated ?? post.date,
-      author: { '@type': 'Person', name: site.author, url: site.portfolio },
+      author,
+      isPartOf: { '@id': `${absolute()}#blog` },
       mainEntityOfPage: absolute(`posts/${post.slug}/`),
       keywords: post.tags.join(', '),
     },
@@ -457,6 +462,12 @@ async function build() {
   }
 
   await writeFile(path.join(OUT_DIR, 'feed.xml'), feed(posts))
+  const articleLinks = posts.map((post) => `- [${post.title}](${absolute(`posts/${post.slug}/`)}): ${post.description}`)
+  await writeFile(path.join(OUT_DIR, 'llms.txt'), [
+    `# Engineering Notes by ${site.author}`, '', `> ${site.description}`, '',
+    '## Articles', '', ...articleLinks, '', '## Related pages', '',
+    `- [Author portfolio](${site.portfolio})`, `- [RSS feed](${absolute('feed.xml')})`, '',
+  ].join('\n'))
   await writeFile(path.join(OUT_DIR, 'sitemap.xml'), sitemap(posts))
   await writeFile(path.join(OUT_DIR, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${absolute('sitemap.xml')}\n`)
   await writeFile(path.join(OUT_DIR, '.nojekyll'), '')
