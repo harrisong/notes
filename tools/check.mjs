@@ -35,6 +35,13 @@ const problems = []
 
 for (const page of pages) {
   const html = await readFile(page, 'utf8')
+  const filename = path.relative(dist, page)
+  if (/^google[0-9a-f]+\.html$/.test(filename)) {
+    if (html.trim() !== `google-site-verification: ${filename}`) {
+      problems.push(`${filename}: invalid Google site verification content`)
+    }
+    continue
+  }
   const references = [...html.matchAll(/(?:href|src)="([^"#]+)"/g)].map((m) => m[1])
 
   for (const reference of references) {
