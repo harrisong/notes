@@ -1,7 +1,7 @@
 # Notes — harrisonng.dev
 
 Engineering deep dives, published at
-**<https://harrisong.github.io/notes/>** and linked from the portfolio at
+**<https://notes.harrisonng.dev/>** and linked from the portfolio at
 [harrisonng.dev](https://harrisonng.dev/).
 
 A small static site generator: Markdown in, HTML out. No framework, no
@@ -92,7 +92,7 @@ npm ci
 npm run build     # Markdown -> dist/
 npm run check     # build, then verify every local link and asset resolves
 npm run dev       # rebuild on changes to posts/ and public/
-npm run serve      # build, then preview on http://127.0.0.1:4173/notes/
+npm run serve      # build, then preview on http://127.0.0.1:4173/
 ```
 
 The preview server binds loopback only; nothing is reachable from outside this
@@ -116,14 +116,9 @@ tools/check.mjs     Link, asset and metadata checks over dist/
 GitHub Actions builds `dist/` and deploys it to Pages on every push to `main`.
 Set **Settings → Pages → Source** to **GitHub Actions** once.
 
-The site is built for the project path `/notes/`. To move it to a custom
-subdomain instead:
-
-1. Add a `CNAME` file to `public/` containing e.g. `notes.harrisonng.dev`.
-2. Point that hostname at GitHub Pages with a DNS `CNAME` record to
-   `harrisong.github.io.`.
-3. Set `basePath` to `/` and `origin` to `https://notes.harrisonng.dev` in
-   `site.json`.
+The site is built for the root of `https://notes.harrisonng.dev/`. Use that
+hostname as the Pages custom domain, with a DNS CNAME pointing to
+`harrisong.github.io.`.
 
 `BASE_PATH` and `SITE_ORIGIN` environment variables override `site.json` for
 one-off builds.
