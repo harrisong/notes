@@ -10,7 +10,7 @@ tags:
 
 **TL;DR:** Each tab shares its own cumulative gains and losses; every peer merges those counters and calculates the stock price locally.
 
-In the first post, phones exchanged album metadata to discover missing photos, then sent the actual media bytes over WebRTC. Two phones could add two different photos, and the album kept both. In a multiplayer company office in *Cog in a Corp*, players see just **one stock price**. How can two players move that number at the same time without one undoing the other?
+In the first post, phones exchanged album metadata to discover missing photos, then sent the actual media bytes over WebRTC. Two phones could add two different photos, and the album kept both. In a multiplayer company office in [*Cog in a Corp*](https://harrisong.github.io/cog-in-a-corp/), players see just **one stock price**. How can two players move that number at the same time without one undoing the other?
 
 ## Share the contributions, not the quote
 
