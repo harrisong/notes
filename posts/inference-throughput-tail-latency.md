@@ -1,0 +1,26 @@
+---
+title: "A faster inference benchmark can still have a slower p99"
+date: 2026-12-19
+description: "Reading a short mock scheduling benchmark alongside a real model's streaming timeline without confusing the two."
+tags: [Benchmarking, Observability, AI infrastructure]
+draft: true
+---
+
+In one scheduling run, estimated-load handled **406.4 requests/s** against round-robin's **353.3**. It also had a *worse* p99: **84.43 ms** against **69.17 ms**. A throughput headline would have hidden what happened to the slowest clients.
+
+## What the clock includes
+
+```mermaid
+flowchart LR
+    Send[Client sends] --> Wait[Admission and queue wait] --> Work[Worker executes] --> First[First content] --> End[Response complete]
+```
+
+The scheduling benchmark measures client send to completed JSON response. Twelve clients each make twenty requests, issuing their next request only when the last one finishes. That closed-loop design is useful for comparing policies, but it doesn't model a fixed arrival rate during a traffic spike. The 10 and 50 ms workers sleep instead of generating tokens. Their times are known to the estimator. Registration is outside the clock; the gateway queue is inside it.
+
+Repeating each policy five times changed the p99 ordering: median *per-run* p99 was 70.03 ms for estimated-load and 74.08 ms for round-robin. That's not a pooled percentile. With only 240 requests per run, a handful of observations determine the tail. The runs took less than a second each. Keep the per-run numbers rather than promising a production ranking.
+
+## A real stream measures something else
+
+On a laptop RTX 5070 Ti, a Qwen prompt asking for Japan's capital produced an empty initial event, `Tok` at 105.223 ms, `yo` at 184.507 ms, and `[DONE]` at 221.013 ms. Timing the first HTTP event would understate time to first **content**. The gap between those two client chunks is not a general per-token generation latency: buffering, transport, and how the server groups tokens all matter. It's one live interoperability measurement, not a GPU throughput benchmark.
+
+[Single-run CSV](https://github.com/harrisong/distributed-inference-platform/blob/4e1a721/benchmarks/results/mock-scheduling.csv) · [Five-run report and reproduction commands](https://github.com/harrisong/distributed-inference-platform/blob/4e1a721/docs/section9-experiments.md) · [Raw Qwen stream timing](https://github.com/harrisong/distributed-inference-platform/blob/4e1a721/benchmarks/results/section9-qwen.json).
