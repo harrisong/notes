@@ -18,22 +18,29 @@ I started with a mock that echoes the last message. Its delay and failure freque
 
 ## Architecture: who owns which decision?
 
-```mermaid The gateway sends inference directly to the selected backend. The sidecar only represents vLLM to the control plane.
-flowchart LR
-    C[Chat client] --> API
-    subgraph G[Go gateway process]
-      API[Chat API and response proxy] --> A[Admission and scheduling]
-      R[In-memory worker registry] -->|Readiness and capacity| A
+```mermaid 1. Request path. The gateway reserves a slot on one eligible worker and proxies its response back to the client.
+flowchart TD
+    C[Chat client] -->|Chat request| API
+    subgraph G[Go gateway]
+      API[Chat API and proxy] --> A[Admission and scheduling]
     end
-    A -->|Inference| M[Mock worker]
-    A -->|Chat completions| V[vLLM worker]
-    M -.->|Register and heartbeat| R
-    S[vLLM registration sidecar] -.->|Register and heartbeat| R
-    R -.->|Readiness probe| M
-    R -.->|Health probe| V
-    P[Prometheus] -.->|Scrape metrics| API
-    P -.->|Scrape model metrics| V
-    F[Grafana] -->|Query| P
+    A --> M[Mock worker]
+    A --> V[vLLM worker]
+```
+
+```mermaid 2. Control path. The mock registers itself; the sidecar registers vLLM. The gateway probes the actual servers and uses the registry to decide eligibility.
+flowchart TD
+    M[Mock worker] --> R
+    S[vLLM sidecar] --> R
+    R[Gateway registry] -->|Readiness probe| MH[Mock /readyz]
+    R -->|Health probe| VH[vLLM /health]
+```
+
+```mermaid 3. Monitoring path. Prometheus scrapes both services; Grafana queries Prometheus. Neither handles chat traffic.
+flowchart TD
+    F[Grafana] -->|Query| P[Prometheus]
+    P -->|Scrape| G[Gateway metrics]
+    P -->|Scrape| V[vLLM metrics]
 ```
 
 The model server owns execution. The gateway owns assignment and the client connection. The control plane is a role **inside the gateway process**: registration, readiness, drain, and reconciliation all update the registry the scheduler reads. The vLLM sidecar lets an unmodified model server participate. It sends heartbeats, but neither chat requests nor generated text pass through it.
