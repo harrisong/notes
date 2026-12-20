@@ -4,6 +4,7 @@ date: 2026-12-19
 description: "Registration, heartbeat probes and graceful drain in a small inference control plane."
 tags: [Distributed systems, Go, Reliability]
 draft: false
+inferencePart: 2
 ---
 
 A worker can be in the registry without being eligible for a request. That distinction buys two useful behaviors: I can keep a dead worker visible for diagnosis, and I can stop new assignments to a healthy worker without interrupting its clients.
