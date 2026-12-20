@@ -32,6 +32,8 @@ Body text starts here.
 them. `draft: true` keeps a post out of `dist/`, the index, the feed and the
 sitemap. The slug defaults to the filename.
 
+To order landing-page cards published on the same date, optionally set `indexOrder` (default `0`; lower numbers appear first). This does not change publication dates or RSS order.
+
 ## Markdown features
 
 Parsing is [markdown-it 14](https://github.com/markdown-it/markdown-it)

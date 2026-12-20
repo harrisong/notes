@@ -260,6 +260,7 @@ function postCard(post) {
 }
 
 function indexPage(posts) {
+  const cards = [...posts].sort((a, b) => b.date.localeCompare(a.date) || a.indexOrder - b.indexOrder)
   const body = `<section class="hero shell" aria-labelledby="hero-title">
   <div class="hero-copy">
     <p class="eyebrow"><span class="small-cross" aria-hidden="true">✳</span> ENGINEERING NOTES</p>
@@ -280,7 +281,7 @@ function indexPage(posts) {
     </div>
     <a class="text-link" href="${url('feed.xml')}">Subscribe by RSS <span aria-hidden="true">↗</span></a>
   </div>
-  <div class="post-grid">${posts.map(postCard).join('\n')}</div>
+  <div class="post-grid">${cards.map(postCard).join('\n')}</div>
 </section>`
 
   return layout({
@@ -431,6 +432,7 @@ async function loadPosts() {
       slug: data.slug ?? slug(file.replace(/\.md$/, '')),
       title: data.title,
       date: String(data.date),
+      indexOrder: data.indexOrder ?? 0,
       updated: data.updated ? String(data.updated) : undefined,
       description: data.description,
       tags: Array.isArray(data.tags) ? data.tags : [],

@@ -2,6 +2,7 @@
 title: "One stock price, no coordinator"
 slug: cog-stock-webrtc
 date: 2026-12-19
+indexOrder: 1
 description: "How the company offices in Cog in a Corp preserve concurrent gains and losses using two counters per browser tab."
 tags:
   - Distributed systems
