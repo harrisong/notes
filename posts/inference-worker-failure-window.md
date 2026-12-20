@@ -31,13 +31,13 @@ To repeat the kill rather than take the chart on trust, run these commands from 
 
 ```sh
 go test -race ./...
-python3 benchmarks/section9.py > section9-local.json
+python3 benchmarks/experiments.py > experiments-local.json
 ```
 
 The first command checks routing, lifecycle and admission behavior under Go's race detector. The second launches isolated gateway and worker processes, waits for both workers to have active assignments, then kills one. Check `B.before_kill` for those assignments, `B.during_load_statuses` for client-visible failures, and the dispatch counts before and after the eight post-exclusion probes. That last comparison matters: seeing `UNHEALTHY` in a registry is weaker evidence than showing the victim's count stopped growing while the survivor's grew by eight.
 
 In a separate 24-client burst against a healthy one-slot worker, 22 clients received `429`, not `502`. Twenty could not enter the three-place queue; two entered but waited too long. Those errors call for different operator responses. A shorter heartbeat timeout wouldn't have made that worker any faster.
 
-[Reproduce both experiments](https://github.com/harrisong/distributed-inference-platform/blob/4e1a721/benchmarks/section9.py) · [Inspect the counters and status samples](https://github.com/harrisong/distributed-inference-platform/blob/4e1a721/benchmarks/results/section9.json).
+[Reproduce both experiments](https://github.com/harrisong/distributed-inference-platform/blob/537355d/benchmarks/experiments.py) · [Inspect the counters and status samples](https://github.com/harrisong/distributed-inference-platform/blob/537355d/benchmarks/results/experiments.json).
 
 Previous: [Part 3 walks through worker selection](../inference-scheduler-capacity/). Next: [Part 5 looks at what throughput and tail latency tell us](../inference-throughput-tail-latency/).

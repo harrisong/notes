@@ -53,7 +53,7 @@ Both modes use `POST /v1/chat/completions`. Without `stream: true`, the worker p
 
 I tested this with a worker that sent the text `one` and then *could not finish* until the client released a gate. This arrangement distinguishes actual streaming from a fast, buffered response. The first content reached the client in **2.46 ms**, while the worker still held its slot. Releasing the gate delivered `two`, then `[DONE]`. Closing the client instead released the slot before the fixture was allowed to finish.
 
-A separate run through Qwen2.5-0.5B-Instruct on vLLM 0.10.2, using an RTX 5070 Ti Laptop GPU, delivered `Tok` at **105.223 ms**, `yo` at **184.507 ms**, and `[DONE]` at **221.013 ms**. The first SSE event had no content. That's why I measured the first nonempty delta rather than claiming time to first header was time to first token. These are [client timestamps for one prompt](https://github.com/harrisong/distributed-inference-platform/blob/4e1a721/benchmarks/results/section9-qwen.json), not GPU latency percentiles.
+A separate run through Qwen2.5-0.5B-Instruct on vLLM 0.10.2, using an RTX 5070 Ti Laptop GPU, delivered `Tok` at **105.223 ms**, `yo` at **184.507 ms**, and `[DONE]` at **221.013 ms**. The first SSE event had no content. That's why I measured the first nonempty delta rather than claiming time to first header was time to first token. These are [client timestamps for one prompt](https://github.com/harrisong/distributed-inference-platform/blob/537355d/benchmarks/results/qwen-stream.json), not GPU latency percentiles.
 
 ## Readiness, heartbeats, and a deliberate drain
 
@@ -95,15 +95,15 @@ Estimated-load put slightly more work on the fast worker and had the highest med
 
 ## Reproduce the measurements
 
-These commands use the revision behind the [recorded results](https://github.com/harrisong/distributed-inference-platform/blob/4e1a721/benchmarks/results/section9.json). The CPU suite needs Linux, Go and Python 3. It starts isolated processes, kills only its own worker, and writes machine-readable results. The Compose test additionally needs Docker Compose, Bash, curl and jq.
+These commands use the revision behind the [recorded results](https://github.com/harrisong/distributed-inference-platform/blob/537355d/benchmarks/results/experiments.json). The CPU suite needs Linux, Go and Python 3. It starts isolated processes, kills only its own worker, and writes machine-readable results. The Compose test additionally needs Docker Compose, Bash, curl and jq.
 
 ```sh
 git clone https://github.com/harrisong/distributed-inference-platform.git
 cd distributed-inference-platform
-git switch --detach 4e1a721
+git switch --detach 537355d
 go test -race ./...
 bash scripts/test-compose.sh
-python3 benchmarks/section9.py > section9-local.json
+python3 benchmarks/experiments.py > experiments-local.json
 ```
 
 Inspect `B.counts_after_detection` and `B.counts_after_8_probes` for redistribution, and `C.requests` for the two different `429` reasons. For the real-model path, use a GPU-enabled Docker engine and run the following separately. Wait until the registry shows `vllm-1` as `READY` before sending the prompt; gateway readiness alone could mean only the mock is ready.

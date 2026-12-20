@@ -58,6 +58,6 @@ To test flushing, I used a worker that *could not finish*: it sent `one` and wai
 
 When the fixture closed the connection after `one`, the client received no `[DONE]`. The slot was released correctly, but the request metric still recorded `200`: clean transport EOF is not proof of application-level completion. A retry here could duplicate text the client has already displayed. This gateway doesn't attempt one.
 
-[Read the proxy](https://github.com/harrisong/distributed-inference-platform/blob/4e1a721/internal/platform/gateway.go) and [repeat the gated-stream experiment](https://github.com/harrisong/distributed-inference-platform/blob/4e1a721/docs/section9-experiments.md).
+[Read the proxy](https://github.com/harrisong/distributed-inference-platform/blob/4e1a721/internal/platform/gateway.go) and [repeat the gated-stream experiment](https://github.com/harrisong/distributed-inference-platform/blob/537355d/docs/experiments.md).
 
 Next: [Part 2 explains how a worker earns a place in the routing pool](../inference-worker-control-plane/).
