@@ -124,6 +124,8 @@ python3 benchmarks/qwen-stream.py > qwen-local.json
 
 ### The five engineering notes
 
+For the follow-up investigation, see [When inference fails](../inference-platform-failure-modes/): backend errors, incomplete streams, cancelled waiters, and what happened to a drained worker after a gateway crash.
+
 1. [The streaming gateway](../inference-gateway-streaming/) — the slot lifetime and the test that forces early forwarding.
 2. [Worker registration, readiness, and drain](../inference-worker-control-plane/) — who checks whom and when a worker can re-enter service.
 3. [Scheduling under capacity constraints](../inference-scheduler-capacity/) — how eligibility changes even round-robin's distribution.
