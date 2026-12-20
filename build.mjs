@@ -251,7 +251,7 @@ ${body}
 
 function postCard(post) {
   return `<article class="post-card">
-  <p class="eyebrow">${post.inferencePart ? `Part ${post.inferencePart} · ` : ''}<time datetime="${post.date}">${formatDate(post.date)}</time> · ${post.readingTime} min read</p>
+  <p class="eyebrow"><time datetime="${post.date}">${formatDate(post.date)}</time> · ${post.readingTime} min read</p>
   <h3><a href="${url(`posts/${post.slug}/`)}">${escapeHtml(post.title)}</a></h3>
   <p class="post-card-summary">${escapeHtml(post.description)}</p>
   <ul class="tag-row">${post.tags.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
@@ -259,7 +259,7 @@ function postCard(post) {
 </article>`
 }
 
-function indexPage(posts, series) {
+function indexPage(posts) {
   const body = `<section class="hero shell" aria-labelledby="hero-title">
   <div class="hero-copy">
     <p class="eyebrow"><span class="small-cross" aria-hidden="true">✳</span> ENGINEERING NOTES</p>
@@ -280,11 +280,7 @@ function indexPage(posts, series) {
     </div>
     <a class="text-link" href="${url('feed.xml')}">Subscribe by RSS <span aria-hidden="true">↗</span></a>
   </div>
-  ${series.length ? `<h3 id="distributed-inference">Distributed inference: a reading guide</h3>
-  <p>Start by following a single chat request. Then see how workers become eligible, how the gateway chooses between them, what changes when one dies, and how to interpret the measurements.</p>
-  <div class="post-grid">${series.map(postCard).join('\n')}</div>
-  <h3>Other engineering notes</h3>` : ''}
-  <div class="post-grid">${posts.filter(p => !p.inferencePart).map(postCard).join('\n')}</div>
+  <div class="post-grid">${posts.map(postCard).join('\n')}</div>
 </section>`
 
   return layout({
@@ -305,9 +301,7 @@ function indexPage(posts, series) {
   })
 }
 
-function postPage(post, posts, series) {
-  const index = series.indexOf(post)
-  const adjacentLink = (direction, article) => article ? `<p><a href="${url(`posts/${article.slug}/`)}">${direction}: ${escapeHtml(article.title)}</a><br>${escapeHtml(article.description)}</p>` : ''
+function postPage(post, posts) {
   const others = posts.filter((p) => p.slug !== post.slug).slice(0, 2)
   const toc = post.toc.length > 2
     ? `<nav class="toc" aria-labelledby="toc-title">
@@ -321,7 +315,6 @@ function postPage(post, posts, series) {
     <p class="eyebrow"><a href="${url()}">Notes</a> <span aria-hidden="true">/</span> ${escapeHtml(post.tags[0] ?? 'Notes')}</p>
     <h1>${escapeHtml(post.title)}</h1>
     <p class="post-lede">${escapeHtml(post.description)}</p>
-    ${index >= 0 ? `<p class="post-meta"><a href="${url()}#distributed-inference">Distributed inference series</a> · Part ${index + 1} of ${series.length}</p>` : ''}
     <p class="post-meta">
       <time datetime="${post.date}">${formatDate(post.date)}</time>
       <span aria-hidden="true">·</span> ${post.readingTime} min read
@@ -334,14 +327,11 @@ function postPage(post, posts, series) {
     ${toc}
     <div class="prose">
 ${post.html}
-${index >= 0 ? `<nav aria-label="Series navigation"><h2>Continue the series</h2>
-${adjacentLink('Previous', series[index - 1])}${adjacentLink('Next', series[index + 1])}
-<p><a href="${url()}#distributed-inference">See the full reading guide</a></p></nav>` : ''}
     </div>
   </div>
 </article>
 
-${others.length && index < 0 ? `<section class="shell more-reading" aria-labelledby="more-title">
+${others.length ? `<section class="shell more-reading" aria-labelledby="more-title">
   <div class="section-heading"><div><p class="eyebrow">KEEP READING</p><h2 id="more-title">More posts</h2></div></div>
   <div class="post-grid">${others.map(postCard).join('\n')}</div>
 </section>` : ''}`
@@ -441,7 +431,6 @@ async function loadPosts() {
       slug: data.slug ?? slug(file.replace(/\.md$/, '')),
       title: data.title,
       date: String(data.date),
-      inferencePart: data.inferencePart,
       updated: data.updated ? String(data.updated) : undefined,
       description: data.description,
       tags: Array.isArray(data.tags) ? data.tags : [],
@@ -454,7 +443,7 @@ async function loadPosts() {
     })
   }
 
-  return posts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+  return posts.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'en', { numeric: true }))
 }
 
 async function build() {
@@ -465,12 +454,11 @@ async function build() {
   const posts = await loadPosts()
   if (posts.length === 0) throw new Error('No publishable posts found in posts/')
 
-  const series = posts.filter(p => p.inferencePart).sort((a, b) => a.inferencePart - b.inferencePart)
-  await writeFile(path.join(OUT_DIR, 'index.html'), indexPage(posts, series))
+  await writeFile(path.join(OUT_DIR, 'index.html'), indexPage(posts))
   for (const post of posts) {
     const dir = path.join(OUT_DIR, 'posts', post.slug)
     await mkdir(dir, { recursive: true })
-    await writeFile(path.join(dir, 'index.html'), postPage(post, posts, series))
+    await writeFile(path.join(dir, 'index.html'), postPage(post, posts))
   }
 
   await writeFile(path.join(OUT_DIR, 'feed.xml'), feed(posts))

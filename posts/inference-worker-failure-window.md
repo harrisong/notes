@@ -1,10 +1,9 @@
 ---
-title: "The four seconds after an inference worker dies"
+title: "Part 4: The four seconds after an inference worker dies"
 date: 2026-12-19
 description: "Killing one of two busy workers exposes the difference between eventual recovery and uninterrupted service."
 tags: [Failure testing, Distributed systems, Reliability]
 draft: false
-inferencePart: 4
 ---
 
 The most informative number in my failover experiment wasn't the number of requests that succeeded after recovery. It was **87**: the number of `502` responses during the loaded interval that included the detection window.
@@ -31,3 +30,5 @@ With a four-second timeout, the polling client observed `UNHEALTHY` after 3.993 
 In a separate 24-client burst against a healthy one-slot worker, 22 clients received `429`, not `502`. Twenty could not enter the three-place queue; two entered but waited too long. Those errors call for different operator responses. A shorter heartbeat timeout wouldn't have made that worker any faster.
 
 [Reproduce both experiments](https://github.com/harrisong/distributed-inference-platform/blob/4e1a721/benchmarks/section9.py) · [Inspect the counters and status samples](https://github.com/harrisong/distributed-inference-platform/blob/4e1a721/benchmarks/results/section9.json).
+
+Previous: [Part 3 walks through worker selection](../inference-scheduler-capacity/). Next: [Part 5 looks at what throughput and tail latency tell us](../inference-throughput-tail-latency/).
