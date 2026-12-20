@@ -3,7 +3,7 @@ title: "A faster inference benchmark can still have a slower p99"
 date: 2026-12-19
 description: "Reading a short mock scheduling benchmark alongside a real model's streaming timeline without confusing the two."
 tags: [Benchmarking, Observability, AI infrastructure]
-draft: true
+draft: false
 ---
 
 In one scheduling run, estimated-load handled **406.4 requests/s** against round-robin's **353.3**. It also had a *worse* p99: **84.43 ms** against **69.17 ms**. A throughput headline would have hidden what happened to the slowest clients.

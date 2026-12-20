@@ -3,7 +3,7 @@ title: "The four seconds after an inference worker dies"
 date: 2026-12-19
 description: "Killing one of two busy workers exposes the difference between eventual recovery and uninterrupted service."
 tags: [Failure testing, Distributed systems, Reliability]
-draft: true
+draft: false
 ---
 
 The most informative number in my failover experiment wasn't the number of requests that succeeded after recovery. It was **87**: the number of `502` responses during the loaded interval that included the detection window.

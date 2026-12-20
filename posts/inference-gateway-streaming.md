@@ -3,7 +3,7 @@ title: "Building a chat gateway: the request isn't over when the headers arrive"
 date: 2026-12-19
 description: "Following one streaming completion through a Go gateway, from slot reservation to the final SSE marker."
 tags: [Go, AI infrastructure, Streaming]
-draft: true
+draft: false
 ---
 
 The first version of my inference gateway had an easy definition of success: a mock worker returned a JSON object and the client read it. Then I added streaming. HTTP could now say `200 OK` while the model still had most of its answer left to generate.
