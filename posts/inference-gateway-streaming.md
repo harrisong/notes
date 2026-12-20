@@ -8,6 +8,23 @@ draft: false
 
 The first version of my inference gateway had an easy definition of success: a mock worker returned a JSON object and the client read it. Then I added streaming. HTTP could now say `200 OK` while the model still had most of its answer left to generate.
 
+## Terminology: what does “SSE data” mean?
+
+**Server-Sent Events (SSE)** let the worker send updates over one HTTP response while the model is still generating its answer. In the diagram below, “First SSE data” means the first event the worker sends to the gateway. It can carry metadata before any visible text arrives.
+
+When Qwen answered “Tokyo,” the content updates and completion marker looked like this (simplified):
+
+```text
+data: {"choices":[{"delta":{"content":"Tok"}}]}
+
+data: {"choices":[{"delta":{"content":"yo"}}]}
+
+data: [DONE]
+
+```
+
+`data:` carries the event payload; a blank line ends the event. The gateway forwards the stream, and the client appends each `delta.content` as it arrives: first `Tok`, then `Tokyo`. `[DONE]` is the OpenAI-compatible chat API's completion marker, not a requirement of SSE itself.
+
 ## A slot belongs to the whole response
 
 The client posts to `/v1/chat/completions`. The gateway validates its supported subset, assigns a request ID, and finds a ready worker serving that model. For `stream: true`, it also requires streaming capability. It reserves a slot before releasing the registry lock. A second client making the same decision cannot claim that slot in the gap between selection and dispatch.
