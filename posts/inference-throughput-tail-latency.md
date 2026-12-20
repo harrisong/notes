@@ -21,6 +21,10 @@ Repeating each policy five times changed the p99 ordering: median *per-run* p99 
 
 ## A real stream measures something else
 
+For a live system, the first question I'd ask about a rising p99 is **where did the request spend that time?** From the platform repo, `docker compose --profile observability up --build -d` starts the mock stack with Prometheus and a provisioned [Grafana dashboard](http://localhost:13000/d/inference). Add `--profile gpu` before `up` to collect vLLM metrics too.
+
+Prometheus scrapes the gateway for end-to-end request duration, queue wait, queue depth, admission rejections, and per-worker in-flight counts. If queue wait rises while workers sit at their slot caps, clients are waiting for admission. If queue wait stays low but gateway latency rises, look at worker duration and vLLM's time-to-first-token histogram. The gateway includes response forwarding in worker duration; vLLM reports its own generation timings. Neither is a GPU utilization measurement. A short queue spike can fall between scrapes, so check the rejection counters as well as the depth graph. The [operator runbook](https://github.com/harrisong/distributed-inference-platform/blob/main/docs/runbook.md) connects these panels to the request ID in the gateway's structured logs.
+
 On a laptop RTX 5070 Ti, a Qwen prompt asking for Japan's capital produced an empty initial event, `Tok` at 105.223 ms, `yo` at 184.507 ms, and `[DONE]` at 221.013 ms. Timing the first HTTP event would understate time to first **content**. The gap between those two client chunks is not a general per-token generation latency: buffering, transport, and how the server groups tokens all matter. It's one live interoperability measurement, not a GPU throughput benchmark.
 
 [Single-run CSV](https://github.com/harrisong/distributed-inference-platform/blob/4e1a721/benchmarks/results/mock-scheduling.csv) · [Five-run report and reproduction commands](https://github.com/harrisong/distributed-inference-platform/blob/4e1a721/docs/section9-experiments.md) · [Raw Qwen stream timing](https://github.com/harrisong/distributed-inference-platform/blob/4e1a721/benchmarks/results/section9-qwen.json).

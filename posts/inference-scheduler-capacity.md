@@ -22,6 +22,10 @@ Round-robin rotates among *eligible* workers, not among every registered address
 
 ## Where the estimate helps, and where it lies
 
+The admission decision happens *before* any of the three scheduling strategies gets to choose. With the defaults, a worker can hold four assignments, including open streams. If every compatible, ready worker is full, the gateway lets up to 32 requests wait across all models. A 33rd waiter gets `429 queue full` immediately. An admitted waiter that cannot get a slot within two seconds gets `429 queue wait expired`. When a slot opens, waiters check eligibility again: a worker might have started draining while they waited. This bounds waiting inference work; it doesn't guarantee FIFO ordering or bound the memory of the entire HTTP server.
+
+To compare `round-robin`, `least-in-flight`, and `estimated-load` without a GPU, run `go run ./cmd/scheduling-benchmark` in the platform repo. It sends the same request workload to each policy and prints worker distribution alongside latency, queue wait, throughput, and errors. That distribution answers a question throughput alone can't: *did the change actually move work to the other worker?*
+
 With fixed 10 and 50 ms delays, four slots per worker, and estimates equal to the real delays, estimated-load reached a median 400.3 requests/s over five runs; round-robin reached 343.5. The experiment deliberately gives the estimator good information. A language model with changing prompt lengths and continuous batching need not behave like either mock. An overloaded worker isn't identified by a GPU sensor here: reaching its slot cap is sufficient to exclude it temporarily, without declaring it unhealthy.
 
 [Read the selector](https://github.com/harrisong/distributed-inference-platform/blob/4e1a721/internal/platform/scheduler.go) · [Run the same comparison](https://github.com/harrisong/distributed-inference-platform/blob/4e1a721/docs/scheduling.md).

@@ -8,6 +8,19 @@ draft: false
 
 The first version of my inference gateway had an easy definition of success: a mock worker returned a JSON object and the client read it. Then I added streaming. HTTP could now say `200 OK` while the model still had most of its answer left to generate.
 
+## One endpoint, two response formats
+
+First, here's the non-streaming path. From the [platform checkout](https://github.com/harrisong/distributed-inference-platform), start the Go gateway and its deterministic mock worker, then send a chat request:
+
+```sh
+docker compose up --build -d
+curl -sS http://localhost:18080/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"mock","messages":[{"role":"user","content":"hello"}]}'
+```
+
+The JSON response contains `choices[0].message.content`: `mock: hello`. Add `"stream":true` to the request and use `curl -N` to see incremental output instead. For real inference, start Compose with `--profile gpu`, wait for `vllm-1` to report `READY`, and change `model` to `qwen`. The client URL stays the same. The gateway calls the mock's internal inference endpoint or vLLM's chat endpoint according to the worker's registration. “OpenAI-compatible” here means this [documented chat subset](https://github.com/harrisong/distributed-inference-platform/blob/main/docs/api-contracts.md), not every OpenAI option: unsupported fields such as `tools` and `temperature` are rejected.
+
 ## Terminology: what does “SSE data” mean?
 
 **Server-Sent Events (SSE)** let the worker send updates over one HTTP response while the model is still generating its answer. In the diagram below, “First SSE data” means the first event the worker sends to the gateway. It can carry metadata before any visible text arrives.

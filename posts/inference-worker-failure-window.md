@@ -27,6 +27,15 @@ With a four-second timeout, the polling client observed `UNHEALTHY` after 3.993 
 
 ## Don't confuse failure with overload
 
+To repeat the kill rather than take the chart on trust, run these commands from the platform repository on Linux with Go and Python 3:
+
+```sh
+go test -race ./...
+python3 benchmarks/section9.py > section9-local.json
+```
+
+The first command checks routing, lifecycle and admission behavior under Go's race detector. The second launches isolated gateway and worker processes, waits for both workers to have active assignments, then kills one. Check `B.before_kill` for those assignments, `B.during_load_statuses` for client-visible failures, and the dispatch counts before and after the eight post-exclusion probes. That last comparison matters: seeing `UNHEALTHY` in a registry is weaker evidence than showing the victim's count stopped growing while the survivor's grew by eight.
+
 In a separate 24-client burst against a healthy one-slot worker, 22 clients received `429`, not `502`. Twenty could not enter the three-place queue; two entered but waited too long. Those errors call for different operator responses. A shorter heartbeat timeout wouldn't have made that worker any faster.
 
 [Reproduce both experiments](https://github.com/harrisong/distributed-inference-platform/blob/4e1a721/benchmarks/section9.py) · [Inspect the counters and status samples](https://github.com/harrisong/distributed-inference-platform/blob/4e1a721/benchmarks/results/section9.json).

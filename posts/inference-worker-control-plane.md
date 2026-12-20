@@ -21,6 +21,10 @@ flowchart LR
 
 ## A healthy worker that should get no work
 
+You can inspect both sides of the decision from the gateway. `GET /internal/v1/workers` shows the stable worker ID, model, last successful heartbeat, state, and active assignments. On registration the gateway probes the mock at `/readyz` or vLLM at `/health` **before** adding it as `READY`; registration alone is not enough. The Go process that accepts client chats also owns this registry. There is no separate control-plane database to bring up.
+
+To retire a worker deliberately, send `POST /internal/v1/workers/{id}/drain`. A `204` acknowledges the change in admission policy. To decide whether it's safe to stop the container, look at `state` and `in_flight` in the registry rather than treating that HTTP response as proof that the last stream has ended.
+
 Drain closes admission under the same lock used to assign slots. I ran it while a worker was servicing a 300 ms mock request. A new request saw `503` because there was no alternative; the existing request finished in 303.44 ms. At zero assignments the registry reported `STOPPED`. The process was still alive. Neither normal heartbeats nor a successful readiness probe should undo an operator's decision to drain.
 
 The boundary matters if you're automating shutdown. Wait for zero active requests, then stop the process yourself. The registry does not deregister it automatically; a request deadline is not an independent drain timeout. And because the registry lives in memory, restarting the gateway loses the drain decision. [Lifecycle contract](https://github.com/harrisong/distributed-inference-platform/blob/4e1a721/docs/lifecycle-state-machine.md) · [Measured drain behavior](https://github.com/harrisong/distributed-inference-platform/blob/4e1a721/docs/section9-experiments.md).
