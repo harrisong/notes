@@ -29,4 +29,4 @@ On a laptop RTX 5070 Ti, a Qwen prompt asking for Japan's capital produced an em
 
 [Single-run CSV](https://github.com/harrisong/distributed-inference-platform/blob/4e1a721/benchmarks/results/mock-scheduling.csv) · [Five-run report and reproduction commands](https://github.com/harrisong/distributed-inference-platform/blob/537355d/docs/experiments.md) · [Raw Qwen stream timing](https://github.com/harrisong/distributed-inference-platform/blob/537355d/benchmarks/results/qwen-stream.json).
 
-Previous: [Part 4 measures the failure-detection window](../inference-worker-failure-window/). To start from the beginning, [follow a chat request in Part 1](../inference-gateway-streaming/).
+Previous: [Part 4 measures the failure-detection window](../inference-worker-failure-window/). Next: [Part 6 tests what clients and workers see when inference fails](../inference-platform-failure-modes/).

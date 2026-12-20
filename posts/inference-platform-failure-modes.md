@@ -1,7 +1,6 @@
 ---
-title: "When inference fails: the dead worker, the incomplete stream, and the drain that didn't survive a restart"
+title: "Part 6: When inference fails: the dead worker, the incomplete stream, and the drain that didn't survive a restart"
 date: 2026-12-19
-indexOrder: -1
 description: "A fault-injection study of a Go inference gateway. Follow failures from registration through queueing, generation and restart, with client transcripts, worker counters, and three reproducible trials."
 tags: [Distributed systems, Reliability, Failure testing, AI infrastructure]
 draft: false
@@ -140,3 +139,5 @@ Before publishing, I also [reran the original suite](https://github.com/harrison
 **Expose why an assigned request failed.** Preserve bounded reason labels for upstream rejection, worker error, bad body, and deadline. Avoid inferring an unhealthy worker from one inference failure or automatically retrying ambiguous work. A change here should make the two indistinguishable `502` cases diagnosable before it changes routing policy.
 
 The evidence is narrower than a production reliability claim. These trials did not measure GPU out-of-memory behavior, distributed registry consistency, or multi-host network partitions; the platform has a single in-memory control plane. What they *did* establish is where this implementation draws its boundaries: between waiting and assignment, readiness and correct inference, transport completion and a complete answer, and recovering capacity and preserving intent. Those are the boundaries I'd test again after any reliability change.
+
+Previous: [Part 5 examines throughput and tail latency](../inference-throughput-tail-latency/). To start from the beginning, [follow a chat request in Part 1](../inference-gateway-streaming/).

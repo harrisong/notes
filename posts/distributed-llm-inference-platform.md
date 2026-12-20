@@ -122,12 +122,11 @@ python3 benchmarks/qwen-stream.py > qwen-local.json
 
 **Third, challenge the scheduler with worse information.** I'd vary prompt and output lengths, intentionally misestimate backend speed, randomize policy order, and use longer open-loop runs alongside the closed-loop comparison. For real GPUs I'd report client time to first content, vLLM generation metrics, and queue wait separately. The current stack doesn't measure GPU utilization. Nor is the unauthenticated, loopback-oriented control plane ready for a shared deployment. The evidence supports a working local inference gateway with tested failure semantics; it does not establish high availability or production throughput.
 
-### The five engineering notes
-
-For the follow-up investigation, see [When inference fails](../inference-platform-failure-modes/): backend errors, incomplete streams, cancelled waiters, and what happened to a drained worker after a gateway crash.
+### The six engineering notes
 
 1. [The streaming gateway](../inference-gateway-streaming/) — the slot lifetime and the test that forces early forwarding.
 2. [Worker registration, readiness, and drain](../inference-worker-control-plane/) — who checks whom and when a worker can re-enter service.
 3. [Scheduling under capacity constraints](../inference-scheduler-capacity/) — how eligibility changes even round-robin's distribution.
 4. [The four-second failure window](../inference-worker-failure-window/) — the difference between restoring routing and rescuing an in-flight request.
 5. [Throughput versus tail latency](../inference-throughput-tail-latency/) — what a short mock benchmark and a single GPU stream can each tell us.
+6. [When inference fails](../inference-platform-failure-modes/) — backend errors, incomplete streams, cancelled waiters, and a drain decision lost on restart.
